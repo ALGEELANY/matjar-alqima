@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحميل...</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========================
+           1. THEME & GLOBAL STYLES
+           ======================== */
+        :root {
+            --primary-color: #0d6efd;
+            --accent-color: #fd7e14;
+            --background-color: #f8f9fa;
+            --text-color: #212529;
+            --light-text-color: #6c757d;
+            --card-bg: #ffffff;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --sidebar-width: 280px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        main#app-root { flex-grow: 1; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .page { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ========================
+           2. HEADER & NAVIGATION
+           ======================== */
+        .main-header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .app-title { font-size: 1.8rem; font-weight: 800; color: var(--primary-color); text-decoration: none; }
+        .menu-btn { background: none; border: none; cursor: pointer; color: var(--text-color); }
+        .menu-btn.close { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+
+        /* ========================
+           3. SIDEBAR
+           ======================== */
+        .sidebar-overlay { position: fixed; inset: 0; background-color: rgba(0,0,0,0.5); z-index: 2000; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+        .sidebar-overlay.open { opacity: 1; visibility: visible; }
+        .sidebar { position: fixed; top: 0; right: calc(-1 * var(--sidebar-width)); width: var(--sidebar-width); height: 100%; background-color: var(--card-bg); box-shadow: -4px 0 15px rgba(0,0,0,0.1); z-index: 2001; transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); display: flex; flex-direction: column; padding: 1.5rem; }
+        .sidebar.open { right: 0; }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 1rem; padding: 1rem; text-decoration: none; color: var(--text-color); font-size: 1.1rem; font-weight: 600; border-radius: 8px; transition: background-color 0.2s, color 0.2s; }
+        .sidebar-nav a:hover { background-color: #e9ecef; color: var(--primary-color); }
+        
+        /* ========================
+           4. UI COMPONENTS
+           ======================== */
+        .section-title { font-size: 2.2rem; font-weight: 800; margin: 2.5rem 0 1.5rem 0; }
+        .search-container { position: relative; margin-bottom: 2rem; }
+        .search-input { width: 100%; padding: 1rem 1.5rem; font-size: 1.1rem; border: 1px solid var(--border-color); border-radius: 50px; font-family: 'Cairo', sans-serif; padding-right: 50px; }
+        .category-grid, .store-list, .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .category-card, .store-card, .product-card { background-color: var(--card-bg); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; transition: all 0.3s; display: flex; flex-direction: column; }
+        .category-card { padding: 1.5rem; text-align: center; cursor: pointer; }
+        .category-card:hover, .store-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .category-icon { margin-bottom: 1rem; color: var(--primary-color); }
+        .category-card h3 { font-size: 1.2rem; font-weight: 700; }
+        .store-card { cursor: pointer; }
+        .card-image-container { height: 160px; overflow: hidden; }
+        .card-image { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+        .store-card:hover .card-image { transform: scale(1.1); }
+        .card-content { padding: 1.25rem; flex-grow: 1; }
+        .card-content h3 { font-size: 1.3rem; font-weight: 700; }
+        .card-content p { color: var(--light-text-color); margin: 0.25rem 0 0 0; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; padding: 0 1.25rem 1.25rem; }
+        .price { font-size: 1.3rem; font-weight: 800; color: var(--primary-color); }
+        .order-btn { background-color: var(--accent-color); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 1rem; transition: background-color 0.2s; }
+        .order-btn:hover { background-color: #e06f12; }
+        
+        /* ========================
+           5. MODAL STYLES
+           ======================== */
+        .modal-overlay { position: fixed; inset: 0; background-color: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 3000; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        .modal-content { background-color: var(--card-bg); padding: 2rem; border-radius: 12px; text-align: center; width: 90%; max-width: 400px; transform: scale(0.9); transition: transform 0.3s; position: relative; }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        .modal-content h2 { margin-bottom: 0.5rem; }
+        .modal-content p { color: var(--light-text-color); margin-bottom: 1.5rem; }
+        .phone-number { font-size: 1.8rem; font-weight: 700; color: var(--primary-color); margin-bottom: 2rem; direction: ltr; }
+        .modal-actions { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        .modal-btn { padding: 0.8rem 1rem; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 700; text-decoration: none; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: background-color 0.2s; }
+        .btn-call { background-color: #198754; color: white; }
+        .btn-call:hover { background-color: #157347; }
+        .btn-sms { background-color: var(--primary-color); color: white; }
+        .btn-sms:hover { background-color: #0b5ed7; }
+        .close-modal-btn { position: absolute; top: 10px; left: 10px; background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #ccc; line-height: 1; }
+        
+        /* ========================
+           6. FOOTER STYLES
+           ======================== */
+        .site-footer {
+            background-color: #001f3f; color: #adb5bd; padding-top: 3rem; margin-top: auto;
+        }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem; padding-bottom: 3rem; }
+        .footer-col h3 { font-size: 1.25rem; font-weight: 700; color: white; margin-bottom: 1rem; }
+        .footer-col a { color: #adb5bd; text-decoration: none; display: block; margin-bottom: 0.5rem; transition: color 0.2s; }
+        .footer-col a:hover { color: white; }
+        .social-links a { display: inline-block; margin-left: 1rem; }
+        .social-links svg { width: 24px; height: 24px; }
+        .footer-bottom { background-color: #001429; padding: 1.5rem 0; text-align: center; font-size: 0.9rem; }
+        .footer-credits span { font-weight: 700; color: white; }
+        
+        /* ========================
+           7. RESPONSIVE DESIGN
+           ======================== */
+        @media (min-width: 768px) {
+            .modal-actions { grid-template-columns: 1fr 1fr; }
+            .store-list, .product-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <nav class="container navbar">
+            <a href="#" id="home-link" class="app-title"></a>
+            <button class="menu-btn" id="open-sidebar-btn" aria-label="Open Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+        </nav>
+    </header>
+
+    <main id="app-root" class="container"></main>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 class="app-title">القائمة</h2>
+            <button class="menu-btn close" id="close-sidebar-btn" aria-label="Close Menu">&times;</button>
+        </div>
+        <nav id="sidebar-nav" class="sidebar-nav"></nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <h3 id="footer-app-name"></h3>
+                <p id="footer-description"></p>
+            </div>
+            <div class="footer-col">
+                <h3>روابط سريعة</h3>
+                <div id="footer-quick-links"></div>
+            </div>
+            <div class="footer-col">
+                <h3>تابعنا</h3>
+                <div id="footer-social-links" class="social-links"></div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p id="footer-copyright"></p>
+                <p id="footer-credits" class="footer-credits"></p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="order-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal" class="close-modal-btn">&times;</button>
+            <h2>اطلب الآن مباشرة</h2>
+            <p>تواصل مع الرقم التالي لإتمام طلبك</p>
+            <div class="phone-number" id="modal-phone-number"></div>
+            <div class="modal-actions">
+                <a id="modal-call-btn" href="#" class="modal-btn btn-call">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    <span>اتصال مباشر</span>
+                </a>
+                <a id="modal-sms-btn" href="#" class="modal-btn btn-sms">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <span>رسالة طلب (SMS)</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Step 1: Load the database -->
+    <script src="database.js"></script>
+
+    <!-- Step 2: Load the application engine -->
+    <script>
+    // ===================================================================
+    // APPLICATION ENGINE
+    // This script reads from `DATABASE` and builds the website.
+    // ===================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof DATABASE === 'undefined') {
+            document.body.innerHTML = '<h1>Error: Could not load database.js. Make sure it is in the same folder.</h1>';
+            return;
+        }
+
+        const appRoot = document.getElementById('app-root');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const openSidebarBtn = document.getElementById('open-sidebar-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+        const homeLink = document.getElementById('home-link');
+        const orderModal = document.getElementById('order-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        
+        let currentPage = 'home', currentCategory = null, currentStore = null;
+
+        function renderHeaderAndSidebar() {
+            document.querySelectorAll('.app-title').forEach(el => el.textContent = DATABASE.settings.appName);
+            const sidebarNav = document.getElementById('sidebar-nav');
+            sidebarNav.innerHTML = '';
+            DATABASE.settings.sidebarLinks.forEach(link => {
+                sidebarNav.innerHTML += `<a href="${link.href}">${link.icon}<span>${link.text}</span></a>`;
+            });
+        }
+        
+        function renderFooter() {
+            const footerData = DATABASE.settings.footer;
+            const appName = DATABASE.settings.appName;
+            document.getElementById('footer-app-name').textContent = appName;
+            document.getElementById('footer-description').textContent = footerData.description;
+            const quickLinksContainer = document.getElementById('footer-quick-links');
+            quickLinksContainer.innerHTML = '';
+            if(footerData.quickLinks) {
+                footerData.quickLinks.forEach(link => {
+                    quickLinksContainer.innerHTML += `<a href="${link.href}">${link.text}</a>`;
+                });
+            }
+            const socialLinksContainer = document.getElementById('footer-social-links');
+            socialLinksContainer.innerHTML = '';
+             if(footerData.socialLinks) {
+                footerData.socialLinks.forEach(link => {
+                    socialLinksContainer.innerHTML += `<a href="${link.href}" aria-label="${link.platform}">${link.iconSvg}</a>`;
+                });
+            }
+            const year = new Date().getFullYear();
+            document.getElementById('footer-copyright').textContent = `© ${year} ${appName}. ${footerData.copyrightText}`;
+            document.getElementById('footer-credits').innerHTML = `<span>برمجة وتصميم:</span> ${footerData.credits.designerProgrammer} | <span>فكرة:</span> ${footerData.credits.ideaBy}`;
+        }
+
+        function render() {
+            appRoot.innerHTML = '';
+            let pageElement;
+            switch(currentPage) {
+                case 'stores': pageElement = createStoresPage(currentCategory); break;
+                case 'products': pageElement = createProductsPage(currentStore); break;
+                default: pageElement = createHomePage(); break;
+            }
+            appRoot.appendChild(pageElement);
+            window.scrollTo(0, 0);
+        }
+        
+        function createHomePage() {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.innerHTML = `<h1 class="section-title">اختر الخدمة التي تريدها</h1><div id="category-grid" class="category-grid"></div>`;
+            const container = page.querySelector('#category-grid');
+            DATABASE.categories.forEach(cat => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `<div class="category-icon">${cat.iconSvg}</div><h3>${cat.name}</h3>`;
+                card.onclick = () => { currentPage = 'stores'; currentCategory = cat; render(); };
+                container.appendChild(card);
+            });
+            return page;
+        }
+
+        function createStoresPage(category) {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.innerHTML = `
+                <h1 class="section-title">استكشف ${category.name}</h1>
+                <div class="search-container"><input type="search" id="store-search" class="search-input" placeholder="ابحث عن متجر..."></div>
+                <div id="stores-list" class="store-list"></div>`;
+            const container = page.querySelector('#stores-list');
+            const searchInput = page.querySelector('#store-search');
+            let stores = DATABASE.stores.filter(s => s.categoryId === category.id);
+            const displayStores = (storeList) => {
+                container.innerHTML = '';
+                if (storeList.length === 0) { container.innerHTML = `<p>لا توجد متاجر تطابق بحثك.</p>`; return; }
+                storeList.forEach(store => {
+                    const card = document.createElement('div');
+                    card.className = 'store-card';
+                    card.innerHTML = `<div class="card-image-container"><img src="${store.coverImage}" alt="${store.name}" class="card-image"></div><div class="card-content"><h3>${store.name}</h3><p>${store.description}</p></div>`;
+                    card.onclick = () => { currentPage = 'products'; currentStore = store; render(); };
+                    container.appendChild(card);
+                });
+            };
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                displayStores(stores.filter(store => store.name.toLowerCase().includes(query)));
+            });
+            displayStores(stores);
+            return page;
+        }
+
+        function createProductsPage(store) {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.innerHTML = `
+                <h1 class="section-title">قائمة منتجات ${store.name}</h1>
+                <div class="search-container"><input type="search" id="product-search" class="search-input" placeholder="ابحث عن منتج..."></div>
+                <div id="product-list-container" class="product-grid"></div>`;
+            
+            const container = page.querySelector('#product-list-container');
+            const searchInput = page.querySelector('#product-search');
+            let allProducts = DATABASE.products.filter(p => p.storeId === store.id);
+
+            const displayProducts = (productList) => {
+                container.innerHTML = '';
+                if (productList.length === 0) { container.innerHTML = `<p>لا توجد منتجات تطابق بحثك.</p>`; return; }
+                productList.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = `
+                        <div class="card-content"><h3>${product.name}</h3><p>${product.description}</p></div>
+                        <div class="card-footer">
+                            <span class="price">${product.price} ${DATABASE.settings.currency}</span>
+                            <button class="order-btn">اطلب الآن</button>
+                        </div>`;
+                    card.querySelector('.order-btn').onclick = () => showModal(product, store);
+                    container.appendChild(card);
+                });
+            };
+
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                displayProducts(allProducts.filter(product => product.name.toLowerCase().includes(query)));
+            });
+
+            displayProducts(allProducts);
+            return page;
+        }
+
+        function showModal(product, store) {
+            const phoneNumber = DATABASE.settings.contactNumber;
+            const message = `مرحبا ${DATABASE.settings.appName}، أريد طلب: ${product.name} من ${store.name}.`;
+            document.getElementById('modal-phone-number').textContent = phoneNumber.replace("+967", "0");
+            document.getElementById('modal-call-btn').href = `tel:${phoneNumber}`;
+            document.getElementById('modal-sms-btn').href = `sms:${phoneNumber}?body=${encodeURIComponent(message)}`;
+            orderModal.classList.add('show');
+        }
+        function hideModal() { orderModal.classList.remove('show'); }
+        const toggleSidebar = () => { sidebar.classList.toggle('open'); sidebarOverlay.classList.toggle('open'); };
+        
+        openSidebarBtn.addEventListener('click', toggleSidebar);
+        closeSidebarBtn.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+        homeLink.addEventListener('click', (e) => { e.preventDefault(); currentPage = 'home'; render(); });
+        closeModalBtn.addEventListener('click', hideModal);
+        orderModal.addEventListener('click', (e) => { if (e.target === orderModal) hideModal(); });
+
+        renderHeaderAndSidebar();
+        renderFooter();
+        render();
+    });
+    </script>
+</body>
+</html>
